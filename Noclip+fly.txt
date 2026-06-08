@@ -1,0 +1,342 @@
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local DISCORD_LINK = "https://discord.gg/bxZtRj892k"
+
+if game.CoreGui:FindFirstChild("PhantomHubGUI") then
+    game.CoreGui["PhantomHubGUI"]:Destroy()
+elseif player.PlayerGui:FindFirstChild("PhantomHubGUI") then
+    player.PlayerGui["PhantomHubGUI"]:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "PhantomHubGUI"
+pcall(function() ScreenGui.Parent = CoreGui end)
+if ScreenGui.Parent == nil then ScreenGui.Parent = player.PlayerGui end
+
+local function AddCorner(instance, radius)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius)
+    corner.Parent = instance
+end
+
+local function MakeDraggable(frame, handle)
+    local dragging, dragInput, dragStart, startPos
+    local function update(input)
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    handle.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then update(input) end
+    end)
+end
+
+local OpenButton = Instance.new("TextButton")
+OpenButton.Size = UDim2.new(0, 50, 0, 50)
+OpenButton.Position = UDim2.new(0, 20, 0.5, -25)
+OpenButton.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+OpenButton.Text = "P"
+OpenButton.TextColor3 = Color3.fromRGB(140, 0, 255)
+OpenButton.TextSize = 30
+OpenButton.Font = Enum.Font.GothamBold
+OpenButton.Parent = ScreenGui
+local OpenStroke = Instance.new("UIStroke")
+OpenStroke.Color = Color3.fromRGB(140, 0, 255)
+OpenStroke.Thickness = 2
+OpenStroke.Parent = OpenButton
+AddCorner(OpenButton, 12)
+MakeDraggable(OpenButton, OpenButton)
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 260, 0, 310) 
+MainFrame.Position = UDim2.new(0.5, -130, 0.5, -155) 
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+AddCorner(MainFrame, 16)
+MakeDraggable(MainFrame, MainFrame)
+
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 40)
+Header.BackgroundColor3 = Color3.fromRGB(140, 0, 255)
+Header.BorderSizePixel = 0
+Header.ZIndex = 2
+Header.Parent = MainFrame
+AddCorner(Header, 16)
+
+local HeaderSquareBottom = Instance.new("Frame")
+HeaderSquareBottom.Size = UDim2.new(1, 0, 0, 15)
+HeaderSquareBottom.Position = UDim2.new(0, 0, 1, -15)
+HeaderSquareBottom.BackgroundColor3 = Color3.fromRGB(140, 0, 255)
+HeaderSquareBottom.BorderSizePixel = 0
+HeaderSquareBottom.ZIndex = 1
+HeaderSquareBottom.Parent = Header
+
+local Title = Instance.new("TextLabel")
+Title.Text = "Phantom Hub"
+Title.Size = UDim2.new(0, 150, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 18
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.ZIndex = 3
+Title.Parent = Header
+
+local CloseButton = Instance.new("TextButton")
+CloseButton.Text = "X"
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Position = UDim2.new(1, -35, 0.5, -15)
+CloseButton.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+CloseButton.TextColor3 = Color3.fromRGB(140, 0, 255)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.TextSize = 22
+CloseButton.ZIndex = 3
+CloseButton.Parent = Header
+AddCorner(CloseButton, 8)
+
+local function CreateOptionFrame(yPos)
+    local f = Instance.new("Frame")
+    f.Size = UDim2.new(1, -20, 0, 50)
+    f.Position = UDim2.new(0, 10, 0, yPos)
+    f.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    f.Parent = MainFrame
+    AddCorner(f, 10)
+    return f
+end
+
+local NcF = CreateOptionFrame(50)
+local NcL = Instance.new("TextLabel")
+NcL.Text = "Noclip"
+NcL.Size = UDim2.new(0, 100, 1, 0)
+NcL.Position = UDim2.new(0, 10, 0, 0)
+NcL.BackgroundTransparency = 1
+NcL.TextColor3 = Color3.fromRGB(255, 255, 255)
+NcL.Font = Enum.Font.GothamBold
+NcL.TextSize = 16
+NcL.TextXAlignment = Enum.TextXAlignment.Left
+NcL.Parent = NcF
+local NcT = Instance.new("TextButton")
+NcT.Text = ""
+NcT.Size = UDim2.new(0, 40, 0, 22)
+NcT.Position = UDim2.new(1, -50, 0.5, -11)
+NcT.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+NcT.Parent = NcF
+AddCorner(NcT, 20)
+local NcC = Instance.new("Frame")
+NcC.Size = UDim2.new(0, 18, 0, 18)
+NcC.Position = UDim2.new(0, 2, 0.5, -9)
+NcC.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+NcC.Parent = NcT
+AddCorner(NcC, 20)
+
+local FlyF = CreateOptionFrame(110)
+local FlyL = Instance.new("TextLabel")
+FlyL.Text = "Fly"
+FlyL.Size = UDim2.new(0, 100, 1, 0)
+FlyL.Position = UDim2.new(0, 10, 0, 0)
+FlyL.BackgroundTransparency = 1
+FlyL.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlyL.Font = Enum.Font.GothamBold
+FlyL.TextSize = 16
+FlyL.TextXAlignment = Enum.TextXAlignment.Left
+FlyL.Parent = FlyF
+local FlyT = Instance.new("TextButton")
+FlyT.Text = ""
+FlyT.Size = UDim2.new(0, 40, 0, 22)
+FlyT.Position = UDim2.new(1, -50, 0.5, -11)
+FlyT.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+FlyT.Parent = FlyF
+AddCorner(FlyT, 20)
+local FlyC = Instance.new("Frame")
+FlyC.Size = UDim2.new(0, 18, 0, 18)
+FlyC.Position = UDim2.new(0, 2, 0.5, -9)
+FlyC.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+FlyC.Parent = FlyT
+AddCorner(FlyC, 20)
+
+local SpeedF = CreateOptionFrame(170)
+local SpeedSlider = Instance.new("Frame")
+SpeedSlider.Size = UDim2.new(0, 140, 0, 6)
+SpeedSlider.Position = UDim2.new(0, 10, 0.5, -3)
+SpeedSlider.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+SpeedSlider.Parent = SpeedF
+AddCorner(SpeedSlider, 3)
+local Fill = Instance.new("Frame")
+Fill.Size = UDim2.new(0.05, 0, 1, 0)
+Fill.BackgroundColor3 = Color3.fromRGB(140, 0, 255)
+Fill.Parent = SpeedSlider
+AddCorner(Fill, 3)
+local Box = Instance.new("TextBox")
+Box.Size = UDim2.new(0, 50, 0, 25)
+Box.Position = UDim2.new(1, -60, 0.5, -12)
+Box.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Box.Text = "50"
+Box.TextColor3 = Color3.fromRGB(255, 255, 255)
+Box.Font = Enum.Font.GothamBold
+Box.TextSize = 12
+Box.Parent = SpeedF
+AddCorner(Box, 5)
+
+local DiscB = Instance.new("TextButton")
+DiscB.Text = ""
+DiscB.Size = UDim2.new(1, -20, 0, 50)
+DiscB.Position = UDim2.new(0, 10, 0, 240)
+DiscB.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+DiscB.Parent = MainFrame
+AddCorner(DiscB, 10)
+local DiscT = Instance.new("TextLabel")
+DiscT.Text = "Discord"
+DiscT.Size = UDim2.new(1, -20, 0, 22)
+DiscT.Position = UDim2.new(0, 10, 0, 8)
+DiscT.BackgroundTransparency = 1
+DiscT.TextColor3 = Color3.fromRGB(255, 255, 255)
+DiscT.Font = Enum.Font.GothamBold
+DiscT.TextSize = 18
+DiscT.TextXAlignment = Enum.TextXAlignment.Left
+DiscT.Parent = DiscB
+local DiscD = Instance.new("TextLabel")
+DiscD.Text = "My Discord server"
+DiscD.Size = UDim2.new(1, -20, 0, 15)
+DiscD.Position = UDim2.new(0, 10, 0, 28)
+DiscD.BackgroundTransparency = 1
+DiscD.TextColor3 = Color3.fromRGB(180, 180, 180)
+DiscD.TextSize = 12
+DiscD.TextXAlignment = Enum.TextXAlignment.Left
+DiscD.Parent = DiscB
+
+local flySpeed = 50
+local noclip = false
+local fly = false
+local bg, bv
+
+local function setSpeed(v)
+    flySpeed = math.clamp(v, 1, 1000)
+    Box.Text = tostring(flySpeed)
+    Fill.Size = UDim2.new(flySpeed/1000, 0, 1, 0)
+end
+
+Box.FocusLost:Connect(function()
+    local n = tonumber(Box.Text)
+    if n then setSpeed(n) else Box.Text = tostring(flySpeed) end
+end)
+
+local draggingSlider = false
+SpeedSlider.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then draggingSlider = true end
+end)
+UserInputService.InputEnded:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then draggingSlider = false end
+end)
+RunService.RenderStepped:Connect(function()
+    if draggingSlider then
+        local mPos = UserInputService:GetMouseLocation().X
+        local rPos = mPos - SpeedSlider.AbsolutePosition.X
+        local perc = math.clamp(rPos/SpeedSlider.AbsoluteSize.X, 0, 1)
+        setSpeed(math.floor(perc * 1000))
+    end
+end)
+
+NcT.MouseButton1Click:Connect(function()
+    noclip = not noclip
+    TweenService:Create(NcT, TweenInfo.new(0.2), {BackgroundColor3 = noclip and Color3.fromRGB(140, 0, 255) or Color3.fromRGB(50, 50, 50)}):Play()
+    TweenService:Create(NcC, TweenInfo.new(0.2), {Position = noclip and UDim2.new(1, -20, 0.5, -9) or UDim2.new(0, 2, 0.5, -9)}):Play()
+end)
+
+FlyT.MouseButton1Click:Connect(function()
+    fly = not fly
+    TweenService:Create(FlyT, TweenInfo.new(0.2), {BackgroundColor3 = fly and Color3.fromRGB(140, 0, 255) or Color3.fromRGB(50, 50, 50)}):Play()
+    TweenService:Create(FlyC, TweenInfo.new(0.2), {Position = fly and UDim2.new(1, -20, 0.5, -9) or UDim2.new(0, 2, 0.5, -9)}):Play()
+    
+    if fly then
+        local char = player.Character
+        local root = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso")
+        bg = Instance.new("BodyGyro", root)
+        bg.P = 9e4
+        bg.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+        bg.cframe = root.CFrame
+        bv = Instance.new("BodyVelocity", root)
+        bv.velocity = Vector3.new(0,0,0)
+        bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
+        char.Humanoid.PlatformStand = true
+    else
+        if bg then bg:Destroy() end
+        if bv then bv:Destroy() end
+        if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then
+            player.Character.Humanoid.PlatformStand = false
+        end
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if noclip and player.Character then
+        for _, v in pairs(player.Character:GetDescendants()) do
+            if v:IsA("BasePart") and not (v.Name:lower():find("leg") or v.Name:lower():find("foot")) then
+                v.CanCollide = false
+            end
+        end
+    end
+    
+    if fly and player.Character and bg and bv then
+        local cam = workspace.CurrentCamera
+        local hum = player.Character:FindFirstChildOfClass("Humanoid")
+        
+        local moveDir = hum.MoveDirection
+        if moveDir.Magnitude > 0 then
+            local camDir = cam.CFrame.LookVector
+            local camRight = cam.CFrame.RightVector
+            
+            -- Pega a direção plana da câmera para comparar com o analógico
+            local flatLook = Vector3.new(camDir.X, 0, camDir.Z)
+            if flatLook.Magnitude > 0.001 then
+                flatLook = flatLook.Unit
+            else
+                flatLook = Vector3.new(cam.CFrame.UpVector.X, 0, cam.CFrame.UpVector.Z).Unit * -math.sign(camDir.Y)
+            end
+            
+            local flatRight = Vector3.new(camRight.X, 0, camRight.Z)
+            if flatRight.Magnitude > 0.001 then
+                flatRight = flatRight.Unit
+            else
+                flatRight = Vector3.new(1, 0, 0)
+            end
+            
+            -- Decodifica o input do analógico
+            local forwardInput = moveDir:Dot(flatLook)
+            local rightInput = moveDir:Dot(flatRight)
+            
+            -- Aplica a força 3D baseada na sua intenção
+            bv.velocity = (camDir * forwardInput + camRight * rightInput) * flySpeed
+        else
+            bv.velocity = Vector3.new(0, 0, 0)
+        end
+        bg.cframe = cam.CFrame
+    end
+end)
+
+DiscB.MouseButton1Click:Connect(function()
+    if setclipboard then setclipboard(DISCORD_LINK) DiscD.Text = "Copied!" wait(1) DiscD.Text = "My Discord server" end
+end)
+
+CloseButton.MouseButton1Click:Connect(function() MainFrame.Visible = false end)
+OpenButton.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
